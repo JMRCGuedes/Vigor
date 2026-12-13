@@ -75,8 +75,8 @@ function Receita({ k, slot, date }: { k: number | null; slot: string; date: stri
             return (
               <li key={fid} className="flex min-h-[40px] items-center gap-2 border-t border-line text-sm first:border-t-0">
                 <span className={`flex h-5 w-5 items-center justify-center rounded-full ${ok ? "bg-green text-white" : "border border-orange text-orange"}`}>{ok ? <Icon name="check" size={12} /> : null}</span>
-                <span className="flex-1">{lab.name}</span>
-                <span className="text-muted">{lab.qty}</span>
+                <span className="flex-1 py-1.5">{lab.name}{lab.hint && <span className="block text-xs text-muted">{lab.hint}</span>}</span>
+                <span className="font-semibold">{lab.qty}</span>
               </li>
             );
           })}

@@ -16,6 +16,7 @@ export default function Mais() {
       <Card className="!py-1">
         <Row href="/metabolismo" icon="gauge" title="Metabolismo" sub="BMR, TDEE e balanço calórico" />
         <Row href="/objetivos" icon="target" title="Objetivos e cronograma" sub={profile.target_weight ? `Meta ${nf(profile.target_weight, 1)} kg${eta ? ` · previsão ${shortDate(eta.date)}` : ""}` : "Define um peso alvo"} />
+        <Row href="/lembretes" icon="clock" title="Lembretes" sub="Refeições, água, pesagem e treino" />
         <Row href="/habitos" icon="drop" iconBg="#E3EBF6" iconColor="#2A5DA3" title="Hábitos" sub="Água, sono, passos" />
       </Card>
       <Card className="!py-1">

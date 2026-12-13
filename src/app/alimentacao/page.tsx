@@ -6,7 +6,7 @@ import { useCore, useToday } from "@/lib/store";
 import { Button, Card, Screen } from "@/components/ui";
 import { Icon } from "@/components/icons";
 import { WD_LETTER, addDays, mondayOf, nf, parseIso, today } from "@/lib/format";
-import { dayPlan, nextAlternative, pantryFoodSet, setOverride } from "@/lib/meals";
+import { dayPlan, ingredientLabel, nextAlternative, pantryFoodSet, setOverride } from "@/lib/meals";
 import { logRecipe } from "@/lib/log";
 
 export default function Alimentacao() {
@@ -75,7 +75,21 @@ export default function Alimentacao() {
                 ))}
               </ul>
             ) : (
-              <Link href={`/receitas/${m.recipe.id}?k=${Math.round(m.kcal)}&slot=${m.slot}&d=${date}`} className="mt-1.5 block font-semibold">{m.recipe.name}</Link>
+              <>
+                <Link href={`/receitas/${m.recipe.id}?k=${Math.round(m.kcal)}&slot=${m.slot}&d=${date}`} className="mt-1.5 block font-semibold">{m.recipe.name}</Link>
+                <ul className="mt-2 flex flex-col gap-1 border-t border-line pt-2">
+                  {m.recipe.ing.filter(([id]) => id !== "especiarias").map(([id, g]) => {
+                    const lab = ingredientLabel(id, g * m.scale);
+                    return (
+                      <li key={id} className="flex items-baseline gap-2 text-[13px]">
+                        <span className="flex-1">{lab.name}{lab.hint && <span className="text-muted"> · {lab.hint}</span>}</span>
+                        <span className="shrink-0 font-semibold">{lab.qty}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <div className="mt-1 text-xs text-muted">P {Math.round(m.protein)} g · H {Math.round(m.carbs)} g · G {Math.round(m.fat)} g</div>
+              </>
             )}
             <div className="mt-3 flex gap-2">
               {!logged && <button onClick={() => quickLog(m.slot)} className="min-h-[40px] flex-1 rounded-xl bg-green-soft text-sm font-semibold text-green">Comi isto</button>}

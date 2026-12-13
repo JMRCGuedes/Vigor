@@ -23,6 +23,7 @@ App pessoal de saúde (mobile-first, PT-PT): plano de treino com o equipamento q
 | `/compras` | Lista gerada do plano dos próximos 7 dias, sem o que já tens |
 | `/progresso` | Peso (gráfico, IMC, % gordura est.), medidas, fotos privadas |
 | `/habitos` | Água, sono, passos, hábitos diários com sequências |
+| `/lembretes` | Notificações push: refeições, água, pesagem, treino |
 | `/mais` | Atalhos, equipamento, perfil, sair |
 
 ## Como funciona
@@ -31,6 +32,10 @@ App pessoal de saúde (mobile-first, PT-PT): plano de treino com o equipamento q
 - **Treino:** cada padrão de movimento (agachamento, empurrar, puxar…) escolhe o melhor exercício para o equipamento marcado; o nº de dias define o split. Progressão dupla: bates o topo das repetições em todas as séries → sobe a carga (`src/lib/training.ts`).
 - **Alimentação:** 22 receitas com macros calculados a partir de uma base de ~55 alimentos; as doses escalam para a meta de cada refeição (`src/lib/recipes.ts`, `src/lib/meals.ts`).
 - Instala no telemóvel: no Safari/Chrome, "Adicionar ao ecrã principal".
+
+## Lembretes (notificações)
+
+Web Push com chaves VAPID. A chave pública está em `src/lib/push.ts`; a privada e o segredo do cron estão na tabela `app_secrets` (só o service role lê). O `pg_cron` chama a Edge Function `send-reminders` (`supabase/functions/`) a cada 15 min; ela só avisa o que ainda não foi feito (refeição por registar, água abaixo da meta, sem pesagem, treino por fazer num dia de treino). No iPhone é preciso instalar a app no ecrã principal (iOS 16.4+).
 
 ## Desenvolvimento
 

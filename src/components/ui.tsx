@@ -8,7 +8,7 @@ const NAV = [
   { href: "/treino", label: "Treino", icon: "dumbbell", match: ["/treino", "/equipamento"] },
   { href: "/alimentacao", label: "Comida", icon: "fork", match: ["/alimentacao", "/registo", "/receitas", "/despensa", "/compras"] },
   { href: "/progresso", label: "Progresso", icon: "chart", match: ["/progresso", "/objetivos"] },
-  { href: "/mais", label: "Mais", icon: "dots", match: ["/mais", "/perfil"] },
+  { href: "/mais", label: "Mais", icon: "dots", match: ["/mais", "/perfil", "/lembretes"] },
 ];
 
 export function BottomNav() {

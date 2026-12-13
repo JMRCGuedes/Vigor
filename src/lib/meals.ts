@@ -126,19 +126,44 @@ export function qtyLabel(f: Food, grams: number) {
   return `${Math.ceil(grams / 50) * 50} g`;
 }
 
-export function ingredientLabel(id: string, grams: number) {
+/** ½, 1, 1½, 2… (arredonda a meios) */
+function frac(n: number) {
+  const r = Math.max(0.5, Math.round(n * 2) / 2);
+  const whole = Math.floor(r);
+  return r - whole ? (whole ? `${whole}½` : "½") : String(whole);
+}
+const plural = (n: number, one: string, many: string) => (Math.round(n * 2) / 2 > 1 ? many : one);
+
+const MEATS = ["frango", "peru", "carne_picada", "salmao", "pescada", "camarao", "tofu"];
+const COOK: Record<string, number> = { arroz: 3, massa: 2.3, quinoa: 2.7, cuscuz: 2.5, lentilhas: 2.5 };
+const LEAFY = ["espinafres", "alface"];
+const VEG = ["brocolos", "cogumelos", "courgette", "frutos_vermelhos", "tomate_pelado"];
+
+/** Quantidade em gramas + equivalência caseira. */
+export function ingredientLabel(id: string, grams: number): { name: string; qty: string; hint?: string } {
   const f = FOOD_BY_ID[id];
   if (!f) return { name: id, qty: "" };
   if (f.id === "especiarias") return { name: "Sal, pimenta e especiarias", qty: "q.b." };
-  if (f.unit && f.unit.g >= 50 && ["un.", "ovo", "lombo"].includes(f.unit.label)) {
-    const n = grams / f.unit.g;
-    const r = Math.round(n * 2) / 2;
-    const txt = r === 0.5 ? "½" : String(r).replace(".5", "½").replace(".", ",");
-    return { name: f.name, qty: `${txt} ${f.unit.label}`.replace("1½", "1½") };
-  }
+  const g = Math.round(grams / 5) * 5 || Math.round(grams);
   if (f.unit && f.unit.g < 20) {
-    const n = Math.max(1, Math.round(grams / f.unit.g));
-    return { name: f.name, qty: `${n} ${f.unit.label}` };
+    const n = Math.max(0.5, grams / f.unit.g);
+    return { name: f.name, qty: `${frac(n)} ${f.unit.label}`, hint: `${Math.round(grams)} g` };
   }
-  return { name: f.name, qty: `${Math.round(grams / 5) * 5} ${f.id === "leite" ? "ml" : "g"}` };
+  if (MEATS.includes(id)) {
+    const p = grams / 110;
+    return { name: f.name, qty: `${g} g`, hint: `peso cru · ≈ ${frac(p)} ${plural(p, "palma da mão", "palmas da mão")}` };
+  }
+  if (COOK[id]) {
+    const cooked = Math.round((grams * COOK[id]) / 10) * 10;
+    const cups = cooked / 160;
+    return { name: f.name.replace(/ \(crua?\)/, ""), qty: `${g} g crus`, hint: `≈ ${cooked} g depois de cozido · ${frac(cups)} ${plural(cups, "chávena", "chávenas")}` };
+  }
+  if (id === "aveia") return { name: f.name, qty: `${g} g`, hint: `≈ ${frac(grams / 10)} c. sopa` };
+  if (id === "leite") { const c = grams / 200; return { name: f.name, qty: `${g} ml`, hint: `≈ ${frac(c)} ${plural(c, "copo", "copos")}` }; }
+  if (id === "nozes" || id === "amendoas") return { name: f.name, qty: `${g} g`, hint: grams <= 20 ? "≈ meia mão-cheia" : "≈ uma mão-cheia" };
+  if (id === "grao" || id === "feijao") { const c = grams / 160; return { name: f.name, qty: `${g} g`, hint: `escorrido · ≈ ${frac(c)} ${plural(c, "chávena", "chávenas")}` }; }
+  if (LEAFY.includes(id)) { const c = grams / 30; return { name: f.name, qty: `${g} g`, hint: `≈ ${frac(c)} ${plural(c, "mão-cheia", "mãos-cheias")}` }; }
+  if (VEG.includes(id)) { const c = grams / 90; return { name: f.name, qty: `${g} g`, hint: `≈ ${frac(c)} ${plural(c, "chávena", "chávenas")}` }; }
+  if (f.unit) { const n = grams / f.unit.g; return { name: f.name, qty: `${g} g`, hint: `≈ ${frac(n)} ${f.unit.label}` }; }
+  return { name: f.name, qty: `${g} g` };
 }

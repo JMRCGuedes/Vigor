@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { usePathname, useRouter } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { registerSW } from "./push";
 import { addDays, today } from "./format";
 import type { DailyStats, FoodLog, PantryItem, Profile, Weight, WorkoutSession } from "./types";
 import { adaptiveTdee, bmr, dailyTarget, latestWeight, macroTargets, stepsKcal } from "./calc";
@@ -37,6 +38,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const path = usePathname();
 
   useEffect(() => {
+    registerSW().catch(() => {});
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setAuthChecked(true);
