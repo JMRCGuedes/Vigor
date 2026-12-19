@@ -1,5 +1,5 @@
 "use client";
-import { supabase } from "@/lib/supabase";
+import { signOut } from "@/lib/push";
 import { useCore, useToday } from "@/lib/store";
 import { Card, Row, Screen } from "@/components/ui";
 import { Icon } from "@/components/icons";
@@ -28,7 +28,7 @@ export default function Mais() {
         <Row href="/equipamento" icon="dumbbell" title="Equipamento e dias de treino" sub={`${profile.equipment.length} itens · ${profile.training_days.length} dias por semana`} />
         <Row href="/perfil" icon="user" title="Perfil e objetivo" sub="Altura, peso, ritmo, atividade" />
       </Card>
-      <button onClick={() => supabase.auth.signOut()} className="flex min-h-[52px] items-center justify-center gap-2 text-sm font-semibold text-muted">
+      <button onClick={() => signOut()} className="flex min-h-[52px] items-center justify-center gap-2 text-sm font-semibold text-muted">
         <Icon name="logout" size={18} />Sair ({session?.user.email})
       </button>
     </Screen>

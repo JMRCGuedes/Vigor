@@ -10,7 +10,8 @@ import type { Habit, HabitCheck } from "@/lib/types";
 const DEFAULTS = ["Proteína em todas as refeições", "Sem álcool durante a semana", "10 min de mobilidade", "Pesar em jejum", "Ecrãs desligados às 23h"];
 
 export default function Habitos() {
-  const { profile, reload } = useCore();
+  const { profile, reload, session } = useCore();
+  const uid = session?.user.id;
   const t = useToday();
   const [habits, setHabits] = useState<Habit[]>([]);
   const [checks, setChecks] = useState<HabitCheck[]>([]);
@@ -20,15 +21,16 @@ export default function Habitos() {
 
   const load = useCallback(async () => {
     let { data: hs } = await supabase.from("habits").select("*").eq("active", true).order("created_at");
-    if (!hs?.length && !localStorage.getItem("vigor:habits-seeded")) {
-      localStorage.setItem("vigor:habits-seeded", "1");
+    const seededKey = `vigor:habits-seeded:${uid}`;
+    if (uid && !hs?.length && !localStorage.getItem(seededKey)) {
+      localStorage.setItem(seededKey, "1");
       await supabase.from("habits").insert(DEFAULTS.map((name) => ({ name })));
       hs = (await supabase.from("habits").select("*").eq("active", true).order("created_at")).data;
     }
     setHabits((hs ?? []) as Habit[]);
     const { data: cs } = await supabase.from("habit_checks").select("habit_id,date").gte("date", addDays(today(), -120));
     setChecks((cs ?? []) as HabitCheck[]);
-  }, []);
+  }, [uid]);
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
   if (!profile || !t) return null;
