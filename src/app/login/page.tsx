@@ -19,7 +19,7 @@ export default function Login() {
       if (error) setMsg(error.message === "Invalid login credentials" ? "Email ou palavra-passe errados." : error.message === "Email not confirmed" ? "Confirma primeiro o teu email (vê a caixa de entrada)." : error.message);
     } else {
       const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
-      if (error) setMsg(error.message.includes("Database error") ? "Esta app já tem uma conta. Usa \"Entrar\"." : error.message);
+      if (error) setMsg(/already registered/i.test(error.message) ? "Já existe uma conta com este email. Usa \"Entrar\"." : error.message);
       else if (!data.session) setMsg("Conta criada. Abre o email de confirmação e depois entra aqui.");
     }
     setBusy(false);

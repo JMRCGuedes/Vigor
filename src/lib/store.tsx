@@ -43,7 +43,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setSession(data.session);
       setAuthChecked(true);
     });
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s));
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => {
+      setSession(s);
+      if (!s) {
+        // saiu da conta: não deixar dados da pessoa anterior em memória
+        setProfile(null); setWeights([]); setLogs([]); setWorkouts([]); setStats([]); setPantry([]); setLoadedFor(null);
+      }
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 

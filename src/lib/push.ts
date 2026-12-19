@@ -36,10 +36,10 @@ export async function enablePush() {
   await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) ?? (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64ToUint8Array(VAPID_PUBLIC) }));
   const j = sub.toJSON() as { endpoint: string; keys: { p256dh: string; auth: string } };
-  const { error } = await supabase.from("push_subscriptions").upsert(
-    { endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth, user_agent: navigator.userAgent.slice(0, 200) },
-    { onConflict: "endpoint" },
-  );
+  // RPC: se este aparelho já estava ligado a outra conta, passa a ser desta.
+  const { error } = await supabase.rpc("claim_push_subscription", {
+    p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_user_agent: navigator.userAgent.slice(0, 200),
+  });
   if (error) throw new Error(error.message);
   return sub;
 }
@@ -49,6 +49,16 @@ export async function disablePush() {
   if (!sub) return;
   await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
   await sub.unsubscribe();
+}
+
+/** Sair da conta: este aparelho deixa de receber os lembretes desta pessoa e limpa o que é local. */
+export async function signOut() {
+  try {
+    const sub = await currentSubscription();
+    if (sub) await supabase.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
+  } catch {}
+  for (const k of Object.keys(localStorage)) if (k.startsWith("vigor:plan:")) localStorage.removeItem(k);
+  await supabase.auth.signOut();
 }
 
 export async function sendTest() {
